@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Operations desk</div><h1>Investigation cases</h1></div></div>
+<section class="panel">
+  <div class="panel-head"><h2>Case register</h2>
+    <form class="filters" method="get">
+      <div><label for="status">State</label><select id="status" name="status">
+        <option value="">All states</option>
+        {% for state in ('open','pending','approved','resolved') %}
+        <option value="{{ state }}"{% if status == state %} selected{% endif %}>{{ state|capitalize }}</option>
+        {% endfor %}
+      </select></div>
+      <button class="secondary">Apply filter</button>
+    </form>
+  </div>
+  {% if rows %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable cases table">
+  <table>
+    <thead><tr><th scope="col">Case</th><th scope="col">State</th><th scope="col">Owner</th><th scope="col">Updated</th></tr></thead>
+    <tbody>{% for row in rows %}<tr>
+      <th scope="row"><a href="{{ url_for('case_detail', case_id=row.id) }}">{{ row.title }}</a><span class="row-detail">Case #{{ row.id }}</span></th>
+      <td>{{ row.status|capitalize }}</td><td>{{ row.owner }}</td><td><time datetime="{{ row.updated_at }}">{{ row.updated_at[:16]|replace('T',' ') }} UTC</time></td>
+    </tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% else %}<div class="empty">No matching cases. Open an investigation from the exception queue.</div>{% endif %}
+  {% if page > 1 or next_page %}<nav class="pagination" aria-label="Case pages">
+    {% if page > 1 %}<a href="{{ url_for('case_queue', page=page-1, status=status) }}">Previous</a>{% endif %}
+    <span>Page {{ page }}</span>
+    {% if next_page %}<a href="{{ url_for('case_queue', page=page+1, status=status) }}">Next</a>{% endif %}
+  </nav>{% endif %}
+</section>
+{% endblock %}

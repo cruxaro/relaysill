@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="back" href="{{ url_for('queue') }}">← Exception queue</a>
+<div class="page-head">
+  <div><div class="eyebrow">Evidence · Receipt {{ item.receipt }}</div><h1>{{ item.entity }}</h1></div>
+  <div class="snapshot"><span>{{ item.kind|capitalize }} observation</span><strong>{{ item.source }}</strong></div>
+</div>
+<div class="workspace">
+  <section class="panel prose"><h2>Canonical fields</h2>
+    <dl class="data-fields">{% for field, value in item.data|dictsort %}<dt>{{ field|replace('_',' ')|capitalize }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+    <details><summary>Original event</summary><pre>{{ item.original|tojson(indent=2) }}</pre></details>
+  </section>
+  <aside class="panel prose decision"><h2>Provenance</h2>
+    <dl class="data-fields">
+      <dt>Event ID</dt><dd>{{ item.event_id }}</dd><dt>Source position</dt><dd>{{ item.position }}</dd>
+      <dt>Effective</dt><dd><time datetime="{{ item.effective }}">{{ item.effective }}</time></dd>
+      <dt>Recorded</dt><dd><time datetime="{{ item.recorded }}">{{ item.recorded }}</time></dd>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

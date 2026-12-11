@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page-head">
+  <div><div class="eyebrow">Operations desk</div><h1>Exception queue</h1></div>
+  <div class="snapshot"><span>{{ "Historical snapshot" if filters.get('at') or filters.get('known') else "Current snapshot" }}</span>
+    <time datetime="{{ view.effective }}">{{ view.effective[:16]|replace("T", " ") }} UTC</time></div>
+</div>
+
+<nav class="summary" aria-label="Exception categories">
+  {% for key in categories %}
+  <a href="{{ url_for('queue', category=key if category != key else '', at=filters.get('at'), known=filters.get('known')) }}"{% if category == key %} aria-current="true"{% endif %}>
+    <span>{{ key }}</span><strong>{{ counts[key] }}</strong>
+  </a>
+  {% endfor %}
+</nav>
+
+<section class="panel" aria-labelledby="queue-title">
+  <div class="panel-head">
+    <div><h2 id="queue-title">Exceptions</h2><p>{{ total }} of {{ total_all }} matches</p></div>
+    <form class="filters" method="get" action="{{ url_for('queue') }}">
+      {% if filters.get('at') %}<input type="hidden" name="at" value="{{ filters.get('at') }}">{% endif %}
+      {% if filters.get('known') %}<input type="hidden" name="known" value="{{ filters.get('known') }}">{% endif %}
+      <div><label for="q">Find by entity</label><input id="q" name="q" value="{{ query }}" maxlength="100" placeholder="Order or supplier"></div>
+      <div><label for="category">Category</label><select id="category" name="category">
+        <option value="">All categories</option>
+        {% for key in categories %}<option{% if key == category %} selected{% endif %}>{{ key }}</option>{% endfor %}
+      </select></div>
+      <button type="submit" class="secondary">Apply filters</button>
+    </form>
+  </div>
+  {% if alerts %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable exceptions table">
+  <table>
+    <thead><tr><th scope="col">Exception</th><th scope="col">Category</th><th scope="col">Severity</th><th scope="col">Case</th></tr></thead>
+    <tbody>
+    {% for alert in alerts %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('alert', key=alert.key, at=view.effective, known=view.known) }}">{{ alert.title }}</a><span class="row-detail">{{ alert.detail }}</span></th>
+        <td>{{ alert.category }}</td><td><span class="severity {{ alert.severity|lower }}">{{ alert.severity }}</span></td>
+        <td>{% if alert.key in keys %}<a href="{{ url_for('case_detail', case_id=keys[alert.key]) }}">#{{ keys[alert.key] }}</a>{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="empty"><h3>No matching exceptions</h3><p>Clear filters or select another snapshot. For a new workspace, run a source sync first.</p></div>
+  {% endif %}
+  {% if page > 1 or next_page %}
+  <nav class="pagination" aria-label="Exception pages">
+    {% if page > 1 %}<a href="{{ url_for('queue', page=page-1, category=category, q=query, at=view.effective, known=view.known) }}">Previous</a>{% endif %}
+    <span>Page {{ page }}</span>
+    {% if next_page %}<a href="{{ url_for('queue', page=page+1, category=category, q=query, at=view.effective, known=view.known) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+
+<details class="replay"{% if filters.get('at') or filters.get('known') %} open{% endif %}>
+  <summary>Replay a snapshot</summary>
+  <form class="filters" method="get" action="{{ url_for('queue') }}">
+    <div><label for="at">Effective time</label><input id="at" name="at" value="{{ view.effective }}" maxlength="40" required>
+      <small>ISO 8601 with UTC offset</small></div>
+    <div><label for="known">Receipt cutoff</label><input id="known" name="known" type="number" min="0" value="{{ view.known }}">
+      <small>Include receipts through this ID</small></div>
+    <button class="secondary" type="submit">Replay</button>
+    <a href="{{ url_for('queue') }}">Return to current</a>
+  </form>
+</details>
+{% endblock %}

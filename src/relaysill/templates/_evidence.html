@@ -1,0 +1,12 @@
+<section class="panel" aria-labelledby="evidence-title">
+  <div class="panel-head"><div><h2 id="evidence-title">Source evidence</h2><p>Observations supporting this assessment</p></div></div>
+  {% if records %}
+  <ol class="evidence-list">
+    {% for row in records %}
+      <li><div><a href="{{ url_for('evidence', receipt=row.receipt) }}">{{ row.entity }}</a><span class="row-detail">{{ row.kind|capitalize }} · {{ row.source }}</span></div>
+        <div class="evidence-time"><time datetime="{{ row.effective }}">{{ row.effective[:16]|replace("T", " ") }} UTC</time><span class="row-detail">Receipt {{ row.receipt }}</span></div>
+      </li>
+    {% endfor %}
+  </ol>
+  {% else %}<div class="empty">No source observations are available.</div>{% endif %}
+</section>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="back" href="{{ url_for('alert', key='order:'+order, at=view.effective, known=view.known) }}">← Order assessment</a>
+<div class="page-head"><div><div class="eyebrow">{{ order }}</div><h1>Restricted context</h1></div></div>
+<section class="panel">
+  <div class="panel-head"><h2>Finance and support</h2></div>
+  {% if items %}<ol class="evidence-list">
+    {% for item in items %}<li><div><a href="{{ url_for('evidence', receipt=item.receipt) }}">{{ item.entity }}</a><span class="row-detail">{{ item.kind|capitalize }} · {{ item.source }}</span></div><span>{{ item.data.status|capitalize }}</span></li>{% endfor %}
+  </ol>{% else %}<div class="empty">No linked financial or support records.</div>{% endif %}
+  {% if page > 1 or next_page %}<nav class="pagination" aria-label="Restricted context pages">
+    {% if page > 1 %}<a href="{{ url_for('context', order=order, at=view.effective, known=view.known, page=page-1) }}">Previous</a>{% endif %}
+    <span>Page {{ page }}</span>
+    {% if next_page %}<a href="{{ url_for('context', order=order, at=view.effective, known=view.known, page=page+1) }}">Next</a>{% endif %}
+  </nav>{% endif %}
+</section>
+{% endblock %}

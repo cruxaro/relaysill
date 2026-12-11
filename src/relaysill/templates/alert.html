@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="back" href="{{ url_for('queue', at=view.effective, known=view.known) }}">← Exception queue</a>
+<div class="page-head">
+  <div><div class="eyebrow">{{ alert.category }}</div><h1>{{ alert.title }}</h1></div>
+  <div class="snapshot"><span>Snapshot · receipt {{ view.known }}</span>
+    <time datetime="{{ view.effective }}">{{ view.effective[:16]|replace("T", " ") }} UTC</time></div>
+</div>
+<div class="workspace">
+<div class="stack">
+  <section class="panel prose">
+    <div class="section-title"><h2>Assessment</h2><span class="severity {{ alert.severity|lower }}">{{ alert.severity }}</span></div>
+    <p>{{ alert.detail }}</p>
+    {% if alert.affected and alert.category != 'Order risk' %}
+    <h3>Affected order lines</h3>
+    <ul class="linked-lines">
+      {% for order in alert.affected %}
+        <li><a href="{{ url_for('alert', key='order:'+order, at=view.effective, known=view.known) }}">{{ order }}</a></li>
+      {% endfor %}
+    </ul>
+    {% if alert.omitted_orders %}<p class="muted">{{ alert.omitted_orders }} more affected lines. Use the Order risk filter to browse.</p>{% endif %}
+    {% endif %}
+    {% if alert.category == 'Order risk' and g.user.role in ('admin','approver') %}
+      <a href="{{ url_for('context', order=alert.affected[0], at=view.effective, known=view.known) }}">View financial and support context</a>
+    {% endif %}
+  </section>
+  {% include "_evidence.html" %}
+</div>
+<aside class="panel prose decision">
+  <h2>Recommended action</h2><p>{{ alert.recommendation }}</p>
+  {% if current %}<a class="button" href="{{ url_for('case_detail', case_id=current.id) }}">Open case #{{ current.id }}</a>
+  {% elif can_create %}
+  <form class="form-stack" method="post" action="{{ url_for('open_case') }}">
+    <input type="hidden" name="csrf" value="{{ g.user.csrf }}">
+    <input type="hidden" name="key" value="{{ alert.key }}">
+    <input type="hidden" name="at" value="{{ view.effective }}">
+    <input type="hidden" name="known" value="{{ view.known }}">
+    <label for="note">Opening note</label>
+    <input id="note" name="note" maxlength="900" required>
+    <button type="submit">Open investigation</button>
+  </form>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

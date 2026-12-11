@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="page-head"><div><div class="eyebrow">Administration</div><h1>Source health</h1></div></div>
+<div class="stack">
+<section class="panel">
+  <div class="panel-head"><div><h2>Sync progress</h2><p>Counts reflect committed source positions</p></div></div>
+  {% if rows %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable source health table">
+  <table><thead><tr><th scope="col">Source</th><th scope="col">Checkpoint</th><th scope="col">Accepted</th><th scope="col">Duplicates</th><th scope="col">Quarantined</th><th scope="col">Last success</th></tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <th scope="row">{{ row.name }}{% if row.failure %}<span class="row-detail failed">{{ row.failure }}</span>{% endif %}</th>
+    <td>{{ row.cursor }}</td><td>{{ row.accepted }}</td><td>{{ row.duplicates }}</td><td>{{ row.quarantined }}</td>
+    <td>{{ row.success_at[:16]|replace("T"," ") if row.success_at else "No successful sync" }}{% if row.success_at %} UTC{% endif %}</td>
+  </tr>{% endfor %}</tbody></table>
+  </div>
+  {% else %}<div class="empty">No source has been synced. Run the sync command with your source configuration.</div>{% endif %}
+</section>
+<section class="panel">
+  <div class="panel-head"><div><h2>Recent quarantine</h2><p>Use the position and fingerprint to identify the record upstream</p></div></div>
+  {% if issues %}<ol class="evidence-list">{% for row in issues %}<li><div><strong>{{ row.reason }}</strong><span class="row-detail">{{ row.source }} · position {{ row.position }}</span><code class="row-detail">{{ row.digest }}</code></div></li>{% endfor %}</ol>
+  {% else %}<div class="empty">No quarantined records.</div>{% endif %}
+</section>
+</div>
+{% endblock %}

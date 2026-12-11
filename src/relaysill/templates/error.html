@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="panel prose error">
+  <h1>{{ title }}</h1><p>{{ message }}</p>
+  <a href="{{ url_for('queue') if g.user else url_for('sign_in') }}">{{ "Exception queue" if g.user else "Sign in" }}</a>
+</section>
+{% endblock %}

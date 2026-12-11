@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title or "Sign in" }} · Relaysill</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='desk.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="mast-inner">
+    <a class="wordmark" href="{{ url_for('queue') if g.user else url_for('sign_in') }}">Relaysill</a>
+    {% if g.user %}
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('queue') }}"{% if request.endpoint in ('queue','alert','evidence') %} aria-current="page"{% endif %}>Exceptions</a>
+      <a href="{{ url_for('case_queue') }}"{% if request.endpoint in ('case_queue','case_detail') %} aria-current="page"{% endif %}>Cases</a>
+      {% if g.user.role == 'admin' %}<a href="{{ url_for('sources') }}"{% if request.endpoint == 'sources' %} aria-current="page"{% endif %}>Sources</a>{% endif %}
+    </nav>
+    <form class="session" method="post" action="{{ url_for('sign_out') }}">
+      <input type="hidden" name="csrf" value="{{ g.user.csrf }}">
+      <span>{{ g.user.name }} <small>{{ g.user.role }}</small></span>
+      <button class="quiet" type="submit">Sign out</button>
+    </form>
+    {% endif %}
+  </div>
+</header>
+<main id="main" class="container" tabindex="-1">
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

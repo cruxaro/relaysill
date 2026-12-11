@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="back" href="{{ url_for('case_queue') }}">← Investigation cases</a>
+<div class="page-head">
+  <div><div class="eyebrow">Case #{{ case.id }} · {{ case.status|capitalize }}</div><h1>{{ case.title }}</h1></div>
+  <div class="snapshot"><span>Assigned analyst</span><strong>{{ case.owner }}</strong></div>
+</div>
+<div class="workspace">
+<div class="stack">
+  <section class="panel prose">
+    <h2>Pinned assessment</h2>
+    <p>{{ pin.detail }}</p>
+    <p>{{ pin.recommendation }}</p>
+    <a href="{{ url_for('alert', key=pin.key, at=pin.effective, known=pin.known) }}">Replay assessment · receipt {{ pin.known }}</a>
+  </section>
+  {% include "_evidence.html" %}
+  <section class="panel">
+    <div class="panel-head"><h2>Decision history</h2></div>
+    <ol class="history">{% for entry in decisions %}
+      <li><div><strong>{{ {'submit':'Requested approval','note':'Added note','approve':'Approved','return':'Returned for revision','resolve':'Resolved'}.get(entry.action, 'Opened') }}</strong><span class="row-detail">{{ entry.actor }} · Revision {{ entry.version }}</span></div>
+        <p>{{ entry.note }}</p><time datetime="{{ entry.at }}">{{ entry.at[:16]|replace('T',' ') }} UTC</time></li>
+    {% endfor %}</ol>
+  </section>
+</div>
+<aside class="panel prose decision">
+  <h2>Case decision</h2>
+  {% if actions %}
+  <form class="form-stack" method="post">
+    <input type="hidden" name="csrf" value="{{ g.user.csrf }}">
+    <input type="hidden" name="version" value="{{ case.version }}">
+    <label for="action">Action</label><select id="action" name="action">
+      {% for value, label in actions %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <label for="note">Decision note</label><input id="note" name="note" maxlength="900" required>
+    <button>Record decision</button>
+  </form>
+  {% elif case.status == "pending" %}<p>Awaiting review from a separate approver.</p>
+  {% else %}<p>No decision is available for your role in this state.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}
