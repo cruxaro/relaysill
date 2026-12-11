@@ -1,13 +1,13 @@
 import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from wsgiref.simple_server import make_server
 
 import pytest
 
 from relaysill.db import Database
 from relaysill.demo import feed, make_demo
 from relaysill.ingest import load_config, sync
+from scripts.loopback_fixture import fixture_server
 
 BASE = "2026-06-08T12:00:00Z"
 
@@ -24,7 +24,7 @@ def demo_sources():
     with TemporaryDirectory(prefix="relaysill-demo-") as folder:
         root = Path(folder) / "demo"
         holder = {}
-        server = make_server("127.0.0.1", 0, lambda env, send: holder["app"](env, send))
+        server = fixture_server(lambda env, send: holder["app"](env, send))
         make_demo(root, BASE, server.server_port)
         holder["app"] = feed(root)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

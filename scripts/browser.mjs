@@ -10,7 +10,7 @@ import { chromium } from "playwright";
 const password = randomBytes(20).toString("base64url");
 const chrome = process.env.RELAYSILL_CHROME;
 const output = process.env.RELAYSILL_BROWSER_OUTPUT ?? "artifacts/browser";
-const fixture = spawn("uv", ["run", "--locked", "python", "scripts/browser_fixture.py"], {
+const fixture = spawn("uv", ["run", "--locked", "--no-sync", "python", "-m", "scripts.browser_fixture"], {
   env: { ...process.env, RELAYSILL_BROWSER_PASSWORD: password },
   stdio: ["ignore", "pipe", "inherit"],
 });

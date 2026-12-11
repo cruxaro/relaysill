@@ -4,7 +4,6 @@ import signal
 import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from wsgiref.simple_server import make_server
 
 from waitress import create_server
 
@@ -13,13 +12,14 @@ from relaysill.db import Database
 from relaysill.demo import feed, make_demo
 from relaysill.ingest import SourceFailure, load_config, sync
 from relaysill.web import app_for
+from scripts.loopback_fixture import fixture_server
 
 
 def run():
     with TemporaryDirectory(prefix="relaysill-browser-") as directory:
         root = Path(directory) / "demo"
         state = {}
-        pull = make_server("127.0.0.1", 0, lambda env, send: state["feed"](env, send))
+        pull = fixture_server(lambda env, send: state["feed"](env, send))
         make_demo(root, base=None, port=pull.server_port)
         state["feed"] = feed(root)
         api = threading.Thread(target=pull.serve_forever, daemon=True)
