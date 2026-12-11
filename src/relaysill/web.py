@@ -12,7 +12,7 @@ from werkzeug.exceptions import HTTPException, SecurityError
 from . import accounts, cases
 from .accounts import COOKIE, SESSION_SECONDS
 from .db import utcnow
-from .model import MAX_POSITION, RESTRICTED, timestamp
+from .model import MAX_POSITION, RESTRICTED, dump, timestamp
 from .risk import SnapshotLimit, assess, snapshot
 
 LOGIN_COOKIE = "relaysill_login"
@@ -52,15 +52,12 @@ def app_for(db, *, secure=False, hosts=("127.0.0.1",)):
     def read_observations(conn, ids):
         if not ids:
             return []
-        marks = ",".join("?" for _ in ids)
-        result = conn.execute(
-            f"""SELECT receipt,kind,entity,source,effective FROM observations
-                                    WHERE receipt IN ({marks})
-                                    AND kind NOT IN ('finance','support')""",
-            ids,
-        )
-        by_id = {item["receipt"]: item for item in result}
-        return [by_id[receipt] for receipt in ids if receipt in by_id]
+        return conn.execute(
+            """SELECT o.receipt,o.kind,o.entity,o.source,o.effective
+               FROM json_each(?) requested JOIN observations o ON o.receipt=requested.value
+               WHERE o.kind NOT IN ('finance','support') ORDER BY requested.key""",
+            (dump(ids),),
+        ).fetchall()
 
     def require(capability):
         if capability not in caps():
@@ -192,8 +189,8 @@ def app_for(db, *, secure=False, hosts=("127.0.0.1",)):
         response.delete_cookie(COOKIE, samesite="Strict", secure=secure)
         return response
 
-    @app.get("/")
     @app.get("/api/alerts")
+    @app.get("/")
     def queue():
         category = request.args.get("category", "")
         term = request.args.get("q", "").strip().casefold()
@@ -203,6 +200,11 @@ def app_for(db, *, secure=False, hosts=("127.0.0.1",)):
         with db.connect() as conn:
             view = find_snapshot(conn, request.args)
             alerts = assess(view)
+            degraded = bool(
+                conn.execute(
+                    "SELECT EXISTS(SELECT 1 FROM sources WHERE failure IS NOT NULL)"
+                ).fetchone()[0]
+            )
             current_keys = {
                 row["alert_key"]: row["id"]
                 for row in conn.execute("SELECT id,alert_key FROM cases WHERE status != 'resolved'")
@@ -239,6 +241,7 @@ def app_for(db, *, secure=False, hosts=("127.0.0.1",)):
             total_all=len(alerts),
             next_page=start + PAGE_SIZE < len(filtered),
             filters=request.args,
+            degraded=degraded,
         )
 
     @app.get("/alerts/<path:key>")
@@ -262,8 +265,8 @@ def app_for(db, *, secure=False, hosts=("127.0.0.1",)):
             can_create="create" in caps(),
         )
 
-    @app.get("/evidence/<int:receipt>")
     @app.get("/api/evidence/<int:receipt>")
+    @app.get("/evidence/<int:receipt>")
     def evidence(receipt):
         if receipt > MAX_POSITION:
             abort(404)

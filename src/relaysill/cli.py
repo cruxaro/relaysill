@@ -8,6 +8,7 @@ import sys
 import time
 from contextlib import closing
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from waitress import serve
 
@@ -115,12 +116,15 @@ def main(argv=None):
             )
         elif args.command == "backup":
             target = args.destination.resolve()
-            os.close(os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
-            with closing(sqlite3.connect(db.path.as_uri() + "?mode=ro", uri=True)) as existing:
-                with closing(sqlite3.connect(target)) as copy:
+            with NamedTemporaryFile(dir=target.parent, prefix=".relaysill-backup-") as temporary:
+                with (
+                    closing(sqlite3.connect(db.path.as_uri() + "?mode=ro", uri=True)) as existing,
+                    closing(sqlite3.connect(temporary.name)) as copy,
+                ):
                     existing.backup(copy)
                     if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                         raise ValueError("backup did not pass SQLite integrity check")
+                os.link(temporary.name, target)
         return 0
     except KeyboardInterrupt:
         return 130

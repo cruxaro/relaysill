@@ -5,7 +5,7 @@
   <div><div class="eyebrow">Case #{{ case.id }} · {{ case.status|capitalize }}</div><h1>{{ case.title }}</h1></div>
   <div class="snapshot"><span>Assigned analyst</span><strong>{{ case.owner }}</strong></div>
 </div>
-<div class="workspace">
+<div class="{{ 'workspace' if actions or case.status == 'pending' else 'case-archive' }}">
 <div class="stack">
   <section class="panel prose">
     <h2>Pinned assessment</h2>
@@ -22,6 +22,7 @@
     {% endfor %}</ol>
   </section>
 </div>
+{% if actions or case.status == "pending" %}
 <aside class="panel prose decision">
   <h2>Case decision</h2>
   {% if actions %}
@@ -34,8 +35,8 @@
     <label for="note">Decision note</label><input id="note" name="note" maxlength="900" required>
     <button>Record decision</button>
   </form>
-  {% elif case.status == "pending" %}<p>Awaiting review from a separate approver.</p>
-  {% else %}<p>No decision is available for your role in this state.</p>{% endif %}
+  {% else %}<p>Awaiting review from a separate approver.</p>{% endif %}
 </aside>
+{% endif %}
 </div>
 {% endblock %}

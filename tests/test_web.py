@@ -12,6 +12,7 @@ def sign_in(client, name, password):
         "/signin", data={"csrf": csrf(client, "/signin"), "name": name, "password": password}
     )
     assert response.status_code == 303
+    assert response.location == "/"
     assert "HttpOnly" in response.headers["Set-Cookie"]
     assert "SameSite=Strict" in response.headers["Set-Cookie"]
     return csrf(client, "/")

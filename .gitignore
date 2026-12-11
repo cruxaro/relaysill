@@ -8,3 +8,4 @@ dist/
 .env
 artifacts/
 .DS_Store
+node_modules/

@@ -6,9 +6,8 @@
   <div class="snapshot"><span>Snapshot · receipt {{ view.known }}</span>
     <time datetime="{{ view.effective }}">{{ view.effective[:16]|replace("T", " ") }} UTC</time></div>
 </div>
-<div class="workspace">
-<div class="stack">
-  <section class="panel prose">
+<div class="workspace investigation">
+  <section class="panel prose assessment">
     <div class="section-title"><h2>Assessment</h2><span class="severity {{ alert.severity|lower }}">{{ alert.severity }}</span></div>
     <p>{{ alert.detail }}</p>
     {% if alert.affected and alert.category != 'Order risk' %}
@@ -24,8 +23,6 @@
       <a href="{{ url_for('context', order=alert.affected[0], at=view.effective, known=view.known) }}">View financial and support context</a>
     {% endif %}
   </section>
-  {% include "_evidence.html" %}
-</div>
 <aside class="panel prose decision">
   <h2>Recommended action</h2><p>{{ alert.recommendation }}</p>
   {% if current %}<a class="button" href="{{ url_for('case_detail', case_id=current.id) }}">Open case #{{ current.id }}</a>
@@ -41,5 +38,6 @@
   </form>
   {% endif %}
 </aside>
+{% include "_evidence.html" %}
 </div>
 {% endblock %}

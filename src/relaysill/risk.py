@@ -64,16 +64,16 @@ def snapshot(conn, effective: str, known: int | None = None, *, restricted=False
     elif not 0 <= known <= latest:
         raise ValueError("Receipt cutoff is outside the recorded history.")
     entities = defaultdict(dict)
-    visibility = "" if restricted else "AND kind NOT IN ('finance','support')"
     rows = conn.execute(
-        f"""WITH ranked AS (
+        """WITH ranked AS (
         SELECT receipt,kind,entity,ROW_NUMBER() OVER (
             PARTITION BY kind,entity ORDER BY effective DESC,rank DESC,source,position DESC
         ) AS winner
-        FROM observations WHERE receipt <= ? AND effective <= ? {visibility}
+        FROM observations WHERE receipt <= ? AND effective <= ?
+          AND (? OR kind NOT IN ('finance','support'))
     ) SELECT o.receipt,o.source,o.position,o.kind,o.entity,o.effective,o.recorded,o.data
       FROM ranked JOIN observations o USING(receipt) WHERE winner=1 LIMIT ?""",
-        (known, effective, MAX_ENTITIES + 1),
+        (known, effective, restricted, MAX_ENTITIES + 1),
     )
     for index, row in enumerate(rows):
         if index >= MAX_ENTITIES:

@@ -6,6 +6,9 @@
     <time datetime="{{ view.effective }}">{{ view.effective[:16]|replace("T", " ") }} UTC</time></div>
 </div>
 
+{% if degraded and not filters.get('at') and not filters.get('known') %}
+  <div class="notice"><strong>Source sync interrupted.</strong> Latest committed observations are shown. {% if g.user.role == "admin" %}<a href="{{ url_for('sources') }}">View source health</a>{% endif %}</div>
+{% endif %}
 <nav class="summary" aria-label="Exception categories">
   {% for key in categories %}
   <a href="{{ url_for('queue', category=key if category != key else '', at=filters.get('at'), known=filters.get('known')) }}"{% if category == key %} aria-current="true"{% endif %}>
