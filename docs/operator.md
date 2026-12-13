@@ -2,9 +2,10 @@
 
 ## Install
 
-Use Python 3.12 with uv on Apple Silicon macOS. Use a local filesystem for the SQLite database. From a source checkout, run `uv sync --locked` and use `uv run --locked relaysill` in place of the commands below. From a release, verify the wheel against `SHA256SUMS`, then install it into a dedicated environment.
+Use Python 3.12 with uv on Apple Silicon macOS. Use a local filesystem for the SQLite database. From a source checkout, run `uv sync --locked` and use `uv run --locked relaysill` in place of the commands below. Download the wheel, requirements and manifest from the [v0.1.0 release](https://github.com/cruxaro/relaysill/releases/tag/v0.1.0) using an account with repository access. Verify the full manifest before installing.
 
 ```sh
+shasum -a 256 -c SHA256SUMS
 uv venv --python 3.12
 uv pip sync --require-hashes ./relaysill-runtime.txt
 uv pip install --no-deps ./relaysill-0.1.0-py3-none-any.whl

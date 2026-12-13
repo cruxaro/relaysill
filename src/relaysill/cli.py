@@ -115,7 +115,8 @@ def main(argv=None):
                 expose_tracebacks=False,
             )
         elif args.command == "backup":
-            target = args.destination.resolve()
+            # Preserve the final path component so an existing symlink cannot be followed.
+            target = args.destination.absolute()
             with NamedTemporaryFile(dir=target.parent, prefix=".relaysill-backup-") as temporary:
                 with (
                     closing(sqlite3.connect(db.path.as_uri() + "?mode=ro", uri=True)) as existing,
